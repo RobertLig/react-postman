@@ -1242,7 +1242,7 @@ test("selects geocoded cities and stops without exposing coordinate inputs", asy
   window.sessionStorage.setItem("wayline.accessToken", "test-token");
   window.fetch.mockImplementation(async (input, options = {}) => {
     const url = String(input);
-    if (url.includes("photon.komoot.io")) {
+    if (new URL(url).pathname === "/geocoding") {
       const query = new URL(url).searchParams.get("q").toLowerCase();
       const place = query.startsWith("ber")
         ? { name: "Berlin", country: "Germany", longitude: 13.405, latitude: 52.52 }

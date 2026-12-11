@@ -1,5 +1,5 @@
-const PHOTON_ENDPOINT =
-  process.env.REACT_APP_GEOCODING_URL || "https://photon.komoot.io/api/";
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:8080").replace(/\/+$/, "");
+const GEOCODING_ENDPOINT = `${API_URL}/geocoding`;
 const PHOTON_LANGUAGES = new Set(["de", "en", "fr"]);
 
 function getPreferredLanguage() {
@@ -56,7 +56,7 @@ async function fetchPhoton(url, signal) {
 }
 
 export async function searchLocations(query, { signal } = {}) {
-  const url = new URL(PHOTON_ENDPOINT);
+  const url = new URL(GEOCODING_ENDPOINT);
   url.searchParams.set("q", query);
   url.searchParams.set("limit", "6");
   url.searchParams.set("lang", getPreferredLanguage());
@@ -66,9 +66,8 @@ export async function searchLocations(query, { signal } = {}) {
 }
 
 export async function reverseGeocodeLocation(latitude, longitude, { signal } = {}) {
-  const url = new URL(PHOTON_ENDPOINT);
-  url.pathname = url.pathname.replace(/\/api\/?$/, "/reverse");
-  if (!url.pathname.endsWith("/reverse")) url.pathname = `${url.pathname.replace(/\/$/, "")}/reverse`;
+  const url = new URL(GEOCODING_ENDPOINT);
+  url.pathname = `${url.pathname.replace(/\/$/, "")}/reverse`;
   url.searchParams.set("lat", String(latitude));
   url.searchParams.set("lon", String(longitude));
   url.searchParams.set("lang", getPreferredLanguage());

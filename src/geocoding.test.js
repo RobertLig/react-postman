@@ -26,6 +26,9 @@ test("requests place names using the browser's preferred language", async () => 
   const locations = await searchLocations("Montréal");
   const requestUrl = new URL(global.fetch.mock.calls[0][0]);
 
+  expect(requestUrl.pathname).toBe("/geocoding");
+  expect(requestUrl.searchParams.get("q")).toBe("Montréal");
+  expect(requestUrl.searchParams.get("limit")).toBe("6");
   expect(requestUrl.searchParams.get("lang")).toBe("fr");
   expect(locations[0]).toEqual(expect.objectContaining({
     label: "Montréal, Canada",
@@ -53,7 +56,7 @@ test("uses Photon default language when the browser language is unsupported", as
   expect(new URL(global.fetch.mock.calls[0][0]).searchParams.get("lang")).toBe("default");
 });
 
-test("reverse geocodes map clicks using the localized Photon endpoint", async () => {
+test("reverse geocodes map clicks using the backend geocoding endpoint", async () => {
   Object.defineProperty(navigator, "languages", {
     configurable: true,
     value: ["de-DE"],
@@ -71,7 +74,7 @@ test("reverse geocodes map clicks using the localized Photon endpoint", async ()
   const place = await reverseGeocodeLocation(52.51, 13.41);
   const requestUrl = new URL(global.fetch.mock.calls[0][0]);
 
-  expect(requestUrl.pathname).toBe("/reverse");
+  expect(requestUrl.pathname).toBe("/geocoding/reverse");
   expect(requestUrl.searchParams.get("lat")).toBe("52.51");
   expect(requestUrl.searchParams.get("lon")).toBe("13.41");
   expect(requestUrl.searchParams.get("lang")).toBe("de");
