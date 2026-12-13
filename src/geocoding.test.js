@@ -56,6 +56,17 @@ test("uses Photon default language when the browser language is unsupported", as
   expect(new URL(global.fetch.mock.calls[0][0]).searchParams.get("lang")).toBe("default");
 });
 
+test("shows the backend's actionable message when the geocoding provider is unavailable", async () => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: false,
+    status: 502,
+    json: async () => ({ error: "Location provider is unavailable; check backend connectivity." }),
+  });
+
+  await expect(searchLocations("Rome"))
+    .rejects.toThrow("Location provider is unavailable; check backend connectivity.");
+});
+
 test("reverse geocodes map clicks using the backend geocoding endpoint", async () => {
   Object.defineProperty(navigator, "languages", {
     configurable: true,

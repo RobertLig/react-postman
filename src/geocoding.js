@@ -50,6 +50,10 @@ function toLocation(feature) {
 async function fetchPhoton(url, signal) {
   const response = await fetch(url, { signal });
   if (!response.ok) {
+    if (response.status === 502) {
+      const payload = await response.json().catch(() => null);
+      if (payload?.error) throw new Error(payload.error);
+    }
     throw new Error(`Location lookup failed (${response.status}).`);
   }
   return response.json();
