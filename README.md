@@ -45,9 +45,12 @@ project; its dev profile allows `http://localhost:3000`.
 
 The route-posting form uses Photon place search with OpenStreetMap data for
 starting cities, destinations, and stops. Requests go through the Quarkus API
-by default, avoiding a direct browser dependency on Photon's cross-origin
-endpoint. Set `PHOTON_API_URL` on the API to use a self-hosted Photon instance;
-the default community endpoint is shared and has no availability guarantee.
+in development and a same-origin Cloudflare Pages Function in production,
+avoiding direct browser requests to Photon's cross-origin endpoint and avoiding
+Render's outbound connection to Photon. Set `PHOTON_API_URL` in the Cloudflare
+Pages environment to use a different self-hosted Photon instance; it must be an
+HTTPS base URL. The default community endpoint is shared and has no availability
+guarantee.
 Select a suggestion to fill in the coordinates required by the API; manually
 typed place names are not submitted without a matching selection. Place names
 are requested in the browser's preferred language (using the first entry in
@@ -57,8 +60,7 @@ Place results are attributed to OpenStreetMap contributors in the interface.
 The posting form also includes an interactive Leaflet map using OpenStreetMap
 tiles. Focus or select a starting city, destination, or stop to make it the
 active map field; clicking the map reverse-geocodes that point into that field.
-Map clicks use the same backend geocoding endpoint and language preference as
-typeahead.
+Map clicks use the same geocoding endpoint and language preference as typeahead.
 The map uses the community OSM tile service, which is free under its usage
 policy but has no service guarantee; for higher traffic, choose a tile provider
 or host tiles that supports your usage. OpenStreetMap map data and tiles are
@@ -89,6 +91,10 @@ Set these build environment variables in the Pages project:
   `https://myapp-quarkus.onrender.com`
 - `REACT_APP_GOOGLE_CLIENT_ID`: optional; defaults to the Google client ID
   already used by the app
+
+For the Pages Functions, optionally set `PHOTON_API_URL` under the project's
+**Settings → Variables and Secrets** for production (and preview, if used). It
+defaults to `https://photon.komoot.io` and must be an HTTPS base URL.
 
 The `public/_redirects` file makes direct visits and refreshes on client-side
 routes serve the React app. After the first successful deployment, Cloudflare
